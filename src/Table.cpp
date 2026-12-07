@@ -1,6 +1,8 @@
 #include "Table.hpp"
 
-Table::Table(const Money& minBetLimit, const Money& maxBetLimit) : minBet(minBetLimit), maxBet(maxBetLimit) {    if (minBet.getAmount() > maxBet.getAmount()) {
+Table::Table(const Money& minBetLimit, const Money& maxBetLimit) : 
+minBet(minBetLimit), maxBet(maxBetLimit) { 
+    if (minBet.getAmount() > maxBet.getAmount()) {
         throw std::invalid_argument("Мин ставка не может быть больше макс");
     }
 }

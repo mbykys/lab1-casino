@@ -1,4 +1,5 @@
 #pragma once
+#include <compare>
 #include <stdexcept>
 
 class Money {
@@ -7,8 +8,20 @@ private:
 
 public:
     explicit Money(int initial_amount = 0);
-    
+
     int getAmount() const;
-    void add(const Money& other);
-    void subtract(const Money& other);
+
+    auto operator<=>(const Money&) const = default;
+
+    Money operator+(const Money other) const {
+        return Money{amount + other.amount};
+    }
+
+    Money operator-(const Money other) const {
+        return Money{amount - other.amount};
+    }
+
+    Money operator*(int multiplier) const {
+        return Money{amount * multiplier};
+    }
 };

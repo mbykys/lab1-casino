@@ -40,7 +40,6 @@ int main() {
         std::cout << "Ошибка! Введите целое число:\n> ";
     }
 
-    // Инициализация общих компонентов
     Player player(playerName, Money(initialBalance));
     CasinoBank bank(Money(1000000));
     Table table(Money(100), Money(10000)); 

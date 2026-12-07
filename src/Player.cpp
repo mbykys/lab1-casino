@@ -12,9 +12,9 @@ Money Player::getBalance() const {
 }
 
 void Player::withdraw(const Money& amount) {
-    balance.subtract(amount);
+    balance = balance - amount;
 }
 
 void Player::deposit(const Money& amount) {
-    balance.add(amount);
+    balance = balance + amount;
 }

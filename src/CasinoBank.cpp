@@ -7,9 +7,9 @@ Money CasinoBank::getBalance() const {
 }
 
 void CasinoBank::withdraw(const Money& amount) {
-    balance.subtract(amount);
+    balance = balance - amount;
 }
 
 void CasinoBank::deposit(const Money& amount) {
-    balance.add(amount);
+    balance = balance + amount;
 }
