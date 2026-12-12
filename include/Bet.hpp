@@ -4,13 +4,13 @@
 
 class Bet {
 protected:
-    Money amount; 
+    Money amount;
 
 public:
-    explicit Bet(const Money& betAmount);
-    virtual ~Bet() = default; 
+    explicit Bet(Money betAmount);
+    virtual ~Bet() = default;
 
-    Money getAmount() const;
+    Money getMoney() const; 
 
     virtual bool isWinning(const RouletteNumber& winningNumber) const = 0;
     virtual Money calculatePayout() const = 0;
@@ -21,19 +21,20 @@ private:
     RouletteColor chosenColor;
 
 public:
-    ColorBet(const Money& betAmount, RouletteColor color);
-    
+    ColorBet(Money betAmount, RouletteColor color);
+
     bool isWinning(const RouletteNumber& winningNumber) const override;
     Money calculatePayout() const override;
 };
 
 class NumberBet : public Bet {
 private:
-    int chosenNumber;
+    RouletteNumber chosenNumber;
 
 public:
-    NumberBet(const Money& betAmount, int number);
-    
+    NumberBet(Money betAmount, RouletteNumber number);
+
+    RouletteNumber getChosenNumber() const;
     bool isWinning(const RouletteNumber& winningNumber) const override;
     Money calculatePayout() const override;
 };

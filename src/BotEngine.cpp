@@ -25,8 +25,7 @@ void BotEngine::run() {
             break;
         }
 
-        std::cout << "[БОТ] Спин " << i << ": ставка " << bet->getAmount().getAmount() << "\n";
-
+    std::cout << "[БОТ] Спин " << i << ": ставка " << bet->getMoney() << "\n";
         try {
             RouletteNumber outcome = session.playRound(*bet);
             bool won = bet->isWinning(outcome);

@@ -40,7 +40,7 @@ int main() {
         std::cout << "Ошибка! Введите целое число:\n> ";
     }
 
-    Player player(playerName, Money(initialBalance));
+    Player player(1, playerName, Money(initialBalance));
     CasinoBank bank(Money(1000000));
     Table table(Money(100), Money(10000)); 
     RouletteWheel wheel(seed);
@@ -118,7 +118,7 @@ int main() {
                     std::cout << "Число (0-36):\n> ";
                     int numberChoice;
                     std::cin >> numberChoice;
-                    currentBet = std::make_unique<NumberBet>(Money(betAmount), numberChoice);
+                    std::make_unique<NumberBet>(Money(betAmount), RouletteNumber(numberChoice));
                     betDescription = "Число " + std::to_string(numberChoice);
                 }
 

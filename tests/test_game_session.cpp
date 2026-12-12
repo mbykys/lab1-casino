@@ -2,7 +2,7 @@
 #include "GameSession.hpp"
 
 TEST(GameSessionTest, RoundExecutionMathIsCorrect) {
-    Player p("TestPlayer", Money(1000));
+    Player p(1, "TestPlayer", Money(1000));
     CasinoBank b(Money(10000));
     Table t(Money(10), Money(1000));
     RouletteWheel w(42);
@@ -22,13 +22,13 @@ TEST(GameSessionTest, RoundExecutionMathIsCorrect) {
 }
 
 TEST(GameSessionTest, CannotPlayIfCasinoIsTooPoor) {
-    Player p("TestPlayer", Money(5000));
+    Player p(1, "TestPlayer", Money(5000));
     CasinoBank b(Money(1000)); 
     Table t(Money(10), Money(5000));
     RouletteWheel w(42);
     GameSession session(p, b, t, w);
 
-    NumberBet bet(Money(1000), 17);
+    NumberBet bet(Money(1000), RouletteNumber(17));
     
     EXPECT_THROW(session.playRound(bet), std::runtime_error);
     

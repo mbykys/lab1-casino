@@ -1,19 +1,26 @@
 #pragma once
+#include <stdexcept>
 #include <string>
 #include "Money.hpp"
 
 class Player {
 private:
+    int id;
     std::string name;
     Money balance;
 
 public:
-    Player(const std::string& playerName, const Money& initialBalance);
+    Player(int playerId, std::string playerName, Money initialBalance);
 
-    std::string getName() const;
+    int getId() const;
+    const std::string& getName() const;
     Money getBalance() const;
 
-    void withdraw(const Money& amount);
+    void rename(std::string newName);
+    void withdraw(Money amount);
+    void deposit(Money amount);
 
-    void deposit(const Money& amount);
+    bool operator==(const Player& other) const {
+        return id == other.id;
+    }
 };

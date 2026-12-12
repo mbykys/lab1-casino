@@ -1,12 +1,13 @@
 #include "Bet.hpp"
 #include <stdexcept>
 
-Bet::Bet(const Money& betAmount) : amount(betAmount) {}
+Bet::Bet(Money betAmount) : amount(betAmount) {}
 
-Money Bet::getAmount() const { return amount; }
-
-
-ColorBet::ColorBet(const Money& betAmount, RouletteColor color) : Bet(betAmount), chosenColor(color) {
+Money Bet::getMoney() const {
+    return amount;
+}
+ColorBet::ColorBet(Money betAmount, RouletteColor color)
+    : Bet(betAmount), chosenColor(color) {
     if (color == RouletteColor::Green) {
         throw std::invalid_argument("Нельзя ставить на зеленый цвет. Ставьте на число 0.");
     }
@@ -17,20 +18,20 @@ bool ColorBet::isWinning(const RouletteNumber& winningNumber) const {
 }
 
 Money ColorBet::calculatePayout() const {
-    return Money(amount.getAmount() * 2);
+    return amount * 2;
 }
 
+NumberBet::NumberBet(Money betAmount, RouletteNumber number)
+    : Bet(betAmount), chosenNumber(number) {}
 
-NumberBet::NumberBet(const Money& betAmount, int number) : Bet(betAmount), chosenNumber(number) {
-    if (number < 0 || number > 36) {
-        throw std::invalid_argument("Число для ставки должно быть от 0 до 36");
-    }
+RouletteNumber NumberBet::getChosenNumber() const {
+    return chosenNumber;
 }
 
 bool NumberBet::isWinning(const RouletteNumber& winningNumber) const {
-    return winningNumber.getValue() == chosenNumber;
+    return winningNumber == chosenNumber;
 }
 
 Money NumberBet::calculatePayout() const {
-    return Money(amount.getAmount() * 36);
+    return amount * 36;
 }

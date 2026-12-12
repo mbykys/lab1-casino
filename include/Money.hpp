@@ -1,5 +1,6 @@
 #pragma once
 #include <compare>
+#include <ostream>
 #include <stdexcept>
 
 class Money {
@@ -23,5 +24,9 @@ public:
 
     Money operator*(int multiplier) const {
         return Money{amount * multiplier};
+    }
+
+    friend std::ostream& operator<<(std::ostream& os, const Money& m) {
+        return os << m.amount;
     }
 };
