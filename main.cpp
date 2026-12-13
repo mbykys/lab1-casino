@@ -84,10 +84,9 @@ int main() {
     else {
         while (true) {
             std::cout << "--------------------------------------------------\n";
-            std::cout << "[Баланс] " << player.getName() << ": " << player.getBalance().getAmount() << " | "
-                      << "Касса: " << bank.getBalance().getAmount() << "\n";
+            std::cout << "[Баланс] " << player.getName() << ": " << player.getBalance() << " | " << "Касса: " << bank.getBalance() << "\n";
             
-            if (player.getBalance().getAmount() == 0) {
+            if (player.getBalance() == Money(0)) {
                 std::cout << "Баланс равен нулю. Игра окончена!\n";
                 break;
             }

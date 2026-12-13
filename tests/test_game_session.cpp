@@ -13,11 +13,11 @@ TEST(GameSessionTest, RoundExecutionMathIsCorrect) {
     RouletteNumber result = session.playRound(bet);
 
     if (result.getColor() == RouletteColor::Red) {
-        EXPECT_EQ(p.getBalance().getAmount(), 1100);
-        EXPECT_EQ(b.getBalance().getAmount(), 9900);
+        EXPECT_EQ(p.getBalance(), Money(1100));
+        EXPECT_EQ(b.getBalance(), Money(9900));
     } else {
-        EXPECT_EQ(p.getBalance().getAmount(), 900);
-        EXPECT_EQ(b.getBalance().getAmount(), 10100);
+        EXPECT_EQ(p.getBalance(), Money(900));
+        EXPECT_EQ(b.getBalance(), Money(10100));
     }
 }
 
@@ -32,5 +32,5 @@ TEST(GameSessionTest, CannotPlayIfCasinoIsTooPoor) {
     
     EXPECT_THROW(session.playRound(bet), std::runtime_error);
     
-    EXPECT_EQ(p.getBalance().getAmount(), 5000);
+    EXPECT_EQ(p.getBalance(), Money(5000));
 }

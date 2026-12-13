@@ -3,8 +3,8 @@
 
 TEST(TableTest, ValidInitialization) {
     Table t(Money(100), Money(1000));
-    EXPECT_EQ(t.getMinBet().getAmount(), 100);
-    EXPECT_EQ(t.getMaxBet().getAmount(), 1000);
+    EXPECT_EQ(t.getMinBet(), Money(100));
+    EXPECT_EQ(t.getMaxBet(), Money(1000));
 }
 
 TEST(TableTest, InvalidInitializationThrows) {

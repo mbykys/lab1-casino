@@ -13,5 +13,5 @@ TEST(MoneyTest, CannotCreateNegativeBalance) {
 TEST(MoneyTest, SubtractionThrowsWhenInsufficientFunds) {
     Money m(50);
     Money bet(100);
-    EXPECT_THROW(m.subtract(bet), std::invalid_argument);
+    EXPECT_THROW(m - bet, std::invalid_argument);
 }

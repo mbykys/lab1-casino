@@ -1,3 +1,6 @@
+#include <gtest/gtest.h>
+#include "Bet.hpp"
+
 TEST(NumberBetTest, WinningCondition) {
     NumberBet bet(Money(50), RouletteNumber(17));
 

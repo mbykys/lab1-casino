@@ -3,19 +3,19 @@
 
 TEST(CasinoBankTest, Initialization) {
     CasinoBank bank(Money(10000));
-    EXPECT_EQ(bank.getBalance().getAmount(), 10000);
+    EXPECT_EQ(bank.getBalance(), Money(10000));
 }
 
 TEST(CasinoBankTest, DepositIncreasesBalance) {
     CasinoBank bank(Money(5000));
     bank.deposit(Money(1500));
-    EXPECT_EQ(bank.getBalance().getAmount(), 6500);
+    EXPECT_EQ(bank.getBalance(), Money(6500));
 }
 
 TEST(CasinoBankTest, WithdrawDecreasesBalance) {
     CasinoBank bank(Money(5000));
     bank.withdraw(Money(1500));
-    EXPECT_EQ(bank.getBalance().getAmount(), 3500);
+    EXPECT_EQ(bank.getBalance(), Money(3500));
 }
 
 TEST(CasinoBankTest, WithdrawThrowsWhenInsufficientFunds) {
