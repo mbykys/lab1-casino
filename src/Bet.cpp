@@ -1,5 +1,6 @@
 #include "Bet.hpp"
 #include <stdexcept>
+#include "CasinoErrors.hpp"
 
 Bet::Bet(Money betAmount) : amount(betAmount) {}
 
@@ -9,7 +10,7 @@ Money Bet::getMoney() const {
 ColorBet::ColorBet(Money betAmount, RouletteColor color)
     : Bet(betAmount), chosenColor(color) {
     if (color == RouletteColor::Green) {
-        throw std::invalid_argument("Нельзя ставить на зеленый цвет. Ставьте на число 0.");
+        throw DomainError("Нельзя ставить на зеленый цвет. Ставьте на число 0.");
     }
 }
 

@@ -1,8 +1,9 @@
 #include "RouletteNumber.hpp"
+#include "CasinoErrors.hpp"
 
 RouletteNumber::RouletteNumber(int val) {
     if (val < 0 || val > 36) {
-        throw std::invalid_argument("Число на рулетке должно быть от 0 до 36");
+        throw DomainError("Число рулетки должно быть в диапазоне от 0 до 36");
     }
     value = val;
     color = determineColor(val);

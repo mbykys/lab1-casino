@@ -1,24 +1,48 @@
 #include <gtest/gtest.h>
 #include "CasinoBank.hpp"
+#include "CasinoErrors.hpp"
 
-TEST(CasinoBankTest, Initialization) {
-    CasinoBank bank(Money(10000));
+TEST(CasinoBankTest, InitializesBalanceCorrectly) {
+    // Arrange
+    const Money initialFunds(10000);
+
+    // Act
+    const CasinoBank bank(initialFunds);
+
+    // Assert
     EXPECT_EQ(bank.getBalance(), Money(10000));
 }
 
 TEST(CasinoBankTest, DepositIncreasesBalance) {
-    CasinoBank bank(Money(5000));
-    bank.deposit(Money(1500));
-    EXPECT_EQ(bank.getBalance(), Money(6500));
+    // Arrange
+    CasinoBank bank(Money(10000));
+    const Money incomingBet(500);
+
+    // Act
+    bank.deposit(incomingBet);
+
+    // Assert
+    EXPECT_EQ(bank.getBalance(), Money(10500));
 }
 
 TEST(CasinoBankTest, WithdrawDecreasesBalance) {
-    CasinoBank bank(Money(5000));
-    bank.withdraw(Money(1500));
-    EXPECT_EQ(bank.getBalance(), Money(3500));
+    // Arrange
+    CasinoBank bank(Money(10000));
+    const Money payout(2500);
+
+    // Act
+    bank.withdraw(payout);
+
+    // Assert
+    EXPECT_EQ(bank.getBalance(), Money(7500));
 }
 
-TEST(CasinoBankTest, WithdrawThrowsWhenInsufficientFunds) {
+TEST(CasinoBankTest, WithdrawExceedingBalanceThrowsAndKeepsBalanceUnchanged) {
+    // Arrange
     CasinoBank bank(Money(1000));
-    EXPECT_THROW(bank.withdraw(Money(5000)), std::invalid_argument);
-}
+    const Money excessive(1500);
+
+    // Act & Assert
+    EXPECT_THROW(bank.withdraw(excessive), InsufficientFundsError);
+    EXPECT_EQ(bank.getBalance(), Money(1000));
+}   

@@ -3,7 +3,7 @@
 Table::Table(const Money& minBetLimit, const Money& maxBetLimit) : 
 minBet(minBetLimit), maxBet(maxBetLimit) { 
     if (minBet > maxBet) {
-        throw std::invalid_argument("Мин ставка не может быть больше макс");
+        throw DomainError("Минимальная ставка не может превышать максимальную");
     }
 }
 
@@ -12,9 +12,9 @@ Money Table::getMaxBet() const { return maxBet; }
 
 void Table::validateBet(const Money& betAmount) const {
     if (betAmount < minBet) {
-        throw std::invalid_argument("Ставка меньше минимальной"); 
+        throw BetLimitError("Ставка меньше минимальной"); 
     }
     if (betAmount > maxBet) {
-        throw std::invalid_argument("Ставка больше максимальной"); 
+        throw BetLimitError("Ставка больше максимальной"); 
     }
 }

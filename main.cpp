@@ -1,16 +1,17 @@
 #include <iostream>
-#include <memory>
 #include <limits>
+#include <memory>
 #include <string>
-#include "Player.hpp"
-#include "CasinoBank.hpp"
-#include "Table.hpp"
-#include "RouletteWheel.hpp"
-#include "GameSession.hpp"
 #include "Bet.hpp"
+#include "BotEngine.hpp"
+#include "BotStrategy.hpp"
+#include "CasinoBank.hpp"
+#include "CasinoErrors.hpp"
 #include "GameJournal.hpp"
-#include "BotStrategy.hpp" 
-#include "BotEngine.hpp" 
+#include "GameSession.hpp"
+#include "Player.hpp"
+#include "RouletteWheel.hpp"
+#include "Table.hpp"
 
 void clearInput() {
     std::cin.clear();
@@ -42,7 +43,7 @@ int main() {
 
     Player player(1, playerName, Money(initialBalance));
     CasinoBank bank(Money(1000000));
-    Table table(Money(100), Money(10000)); 
+    Table table(Money(100), Money(10000));
     RouletteWheel wheel(seed);
     GameSession session(player, bank, table, wheel);
     GameJournal journal;
@@ -50,7 +51,7 @@ int main() {
     std::cout << "\n=== Выберите режим игры ===\n";
     std::cout << "1. Ручной режим\n";
     std::cout << "2. Автоматическая симуляция (Бот Мартингейл)\n> ";
-    
+
     int mode;
     while (!(std::cin >> mode) || (mode != 1 && mode != 2)) {
         clearInput();
@@ -59,7 +60,7 @@ int main() {
 
     if (mode == 2) {
         std::cout << "\n--- Настройка Бота ---\n";
-        
+
         std::cout << "Количество вращений:\n> ";
         int spins;
         std::cin >> spins;
@@ -76,16 +77,23 @@ int main() {
         int baseBet;
         std::cin >> baseBet;
 
-        MartingaleStrategy botStrategy(Money(baseBet), RouletteColor::Red);
-        BotEngine engine(session, player, table, bank, botStrategy, journal, spins, Money(target), Money(limit));
-        
-        engine.run();
-    } 
-    else {
+        try {
+            MartingaleStrategy botStrategy(Money(baseBet), RouletteColor::Red);
+            BotEngine engine(session, player, table, bank, botStrategy, journal,
+                             spins, Money(target), Money(limit));
+            engine.run();
+        } catch (const CasinoError& e) {
+            std::cerr << "[ОШИБКА НАСТРОЙКИ БОТА] " << e.what() << "\n";
+        }
+    } else {
+        std::cout << "\nЛимиты стола: от " << table.getMinBet()
+                  << " до " << table.getMaxBet() << "\n";
+
         while (true) {
             std::cout << "--------------------------------------------------\n";
-            std::cout << "[Баланс] " << player.getName() << ": " << player.getBalance() << " | " << "Касса: " << bank.getBalance() << "\n";
-            
+            std::cout << "[Баланс] " << player.getName() << ": " << player.getBalance() << " | "
+                      << "Касса: " << bank.getBalance() << "\n";
+
             if (player.getBalance() == Money(0)) {
                 std::cout << "Баланс равен нулю. Игра окончена!\n";
                 break;
@@ -93,58 +101,83 @@ int main() {
 
             std::cout << "1. На цвет (1:1)\n2. На число (35:1)\n0. Выйти\n> ";
             int choice;
-            if (!(std::cin >> choice)) { clearInput(); continue; }
+            if (!(std::cin >> choice)) {
+                clearInput();
+                continue;
+            }
             if (choice == 0) break;
             if (choice != 1 && choice != 2) continue;
 
             std::cout << "Сумма ставки:\n> ";
             int betAmount;
-            if (!(std::cin >> betAmount)) { clearInput(); continue; }
+            if (!(std::cin >> betAmount)) {
+                clearInput();
+                continue;
+            }
 
             std::unique_ptr<Bet> currentBet;
             std::string betDescription;
 
+            // 1. Создание объектов: проверка инвариантов через исключения
             try {
                 if (choice == 1) {
                     std::cout << "Цвет (1 - Красное, 2 - Черное):\n> ";
                     int colorChoice;
-                    std::cin >> colorChoice;
+                    if (!(std::cin >> colorChoice) || (colorChoice != 1 && colorChoice != 2)) {
+                        clearInput();
+                        throw DomainError("Неверный выбор цвета.");
+                    }
                     RouletteColor selectedColor = (colorChoice == 1) ? RouletteColor::Red : RouletteColor::Black;
                     currentBet = std::make_unique<ColorBet>(Money(betAmount), selectedColor);
-                    betDescription = "Цвет: " + std::string(colorChoice == 1 ? "Красное" : "Черное"); 
-                } 
-                else {
+                    betDescription = "Цвет: " + std::string(colorChoice == 1 ? "Красное" : "Черное");
+                } else {
                     std::cout << "Число (0-36):\n> ";
                     int numberChoice;
-                    std::cin >> numberChoice;
-                    std::make_unique<NumberBet>(Money(betAmount), RouletteNumber(numberChoice));
+                    if (!(std::cin >> numberChoice)) {
+                        clearInput();
+                        throw DomainError("Неверный ввод числа.");
+                    }
+                    currentBet = std::make_unique<NumberBet>(Money(betAmount), RouletteNumber(numberChoice));
                     betDescription = "Число " + std::to_string(numberChoice);
                 }
-
-                RouletteNumber winningNumber = session.playRound(*currentBet);
-                std::cout << "\n>>> ВЫПАЛО: " << winningNumber.getValue() << " (" << winningNumber.getColorName() << ") <<<\n";
-
-                Money actualPayout(0);
-                if (currentBet->isWinning(winningNumber)) {
-                    actualPayout = currentBet->calculatePayout();
-                    std::cout << "ПОБЕДА! Выигрыш: " << actualPayout.getAmount() << "\n";
-                } else {
-                    std::cout << "Проигрыш.\n";
-                }
-
-                journal.addRecord(betDescription, winningNumber, actualPayout, player.getBalance(), bank.getBalance());
-            } catch (const std::exception& e) {
-                std::cerr << "[ОШИБКА] " << e.what() << "\n";
-                clearInput();
+            } catch (const DomainError& e) {
+                std::cerr << "[НЕКОРРЕКТНЫЕ ДАННЫЕ] " << e.what() << "\n";
+                continue;
+            } catch (const CasinoError& e) {
+                std::cerr << "[ОШИБКА КАЗИНО] " << e.what() << "\n";
+                continue;
             }
+
+            // 2. Проведение раунда: штатные отказы через Expected
+            auto result = session.playRound(*currentBet);
+            if (!result) {
+                std::cerr << "[ОТКАЗ] " << toString(result.error()) << "\n";
+                if (result.error() == RoundError::CasinoInsufficientFunds) {
+                    break;
+                }
+                continue;
+            }
+
+            const RoundOutcome& outcome = result.value();
+            std::cout << "\n>>> ВЫПАЛО: " << outcome.winningNumber.getValue()
+                      << " (" << outcome.winningNumber.getColorName() << ") <<<\n";
+
+            if (outcome.won) {
+                std::cout << "ПОБЕДА! Выигрыш: " << outcome.payout << "\n";
+            } else {
+                std::cout << "Проигрыш.\n";
+            }
+
+            journal.addRecord(betDescription, outcome.winningNumber, outcome.payout,
+                              player.getBalance(), bank.getBalance());
         }
     }
 
     try {
         journal.saveToFile("casino_journal.csv");
         std::cout << "\n[УСПЕХ] История игры сохранена в 'casino_journal.csv'.\n";
-    } catch (const std::exception& e) {
-        std::cerr << "\n[ОШИБКА] " << e.what() << "\n";
+    } catch (const JournalIoError& e) {
+        std::cerr << "\n[ОШИБКА СОХРАНЕНИЯ] " << e.what() << "\n";
     }
 
     return 0;

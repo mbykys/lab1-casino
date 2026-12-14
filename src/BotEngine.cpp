@@ -31,30 +31,26 @@ void BotEngine::run() {
 
         std::cout << "[БОТ] Спин " << i << ": ставка " << bet->getMoney() << "\n";
 
-        try {
-            RouletteNumber outcome = session.playRound(*bet);
-            bool won = bet->isWinning(outcome);
-
-            Money payout(0);
-            if (won) {
-                payout = bet->calculatePayout();
-                std::cout << "      Победа! Выпало " << outcome.getValue()
-                          << " (" << outcome.getColorName() << "), выплата: "
-                          << payout << "\n";
-            } else {
-                std::cout << "      Проигрыш. Выпало " << outcome.getValue()
-                          << " (" << outcome.getColorName() << ")\n";
-            }
-
-            journal.addRecord("Бот (Мартингейл)", outcome, payout,
-                              player.getBalance(), bank.getBalance());
-
-            strategy.updateFeedback(won);
-
-        } catch (const std::exception& e) {
-            std::cerr << "[БОТ] Ошибка во время спина: " << e.what() << "\n";
+        auto result = session.playRound(*bet);
+        if (!result) {
+            std::cerr << "[БОТ] Остановка: " << toString(result.error()) << "\n";
             break;
         }
+
+        const RoundOutcome& outcome = result.value();
+        if (outcome.won) {
+            std::cout << "      Победа! Выпало " << outcome.winningNumber.getValue()
+                      << " (" << outcome.winningNumber.getColorName()
+                      << "), выплата: " << outcome.payout << "\n";
+        } else {
+            std::cout << "      Проигрыш. Выпало " << outcome.winningNumber.getValue()
+                      << " (" << outcome.winningNumber.getColorName() << ")\n";
+        }
+
+        journal.addRecord("Бот (Мартингейл)", outcome.winningNumber, outcome.payout,
+                          player.getBalance(), bank.getBalance());
+
+        strategy.updateFeedback(outcome.won);
     }
 
     std::cout << "[БОТ] Сессия завершена. Итоговый баланс: "

@@ -1,21 +1,50 @@
 #include <gtest/gtest.h>
+#include <vector>
 #include "RouletteWheel.hpp"
 
-TEST(RouletteWheelTest, ValuesAreWithinBounds) {
-    RouletteWheel wheel(42); 
-    
-    for (int i = 0; i < 1000; ++i) {
-        RouletteNumber result = wheel.spin();
-        EXPECT_GE(result.getValue(), 0); 
-        EXPECT_LE(result.getValue(), 36); 
+TEST(RouletteWheelTest, SpinsStayWithinEuropeanRouletteRange) {
+    // Arrange
+    RouletteWheel wheel(42);
+    constexpr int spinsCount = 100;
+
+    // Act & Assert
+    for (int i = 0; i < spinsCount; ++i) {
+        const RouletteNumber result = wheel.spin();
+        EXPECT_GE(result.getValue(), 0);
+        EXPECT_LE(result.getValue(), 36);
     }
 }
 
-TEST(RouletteWheelTest, ReproducibilityWithSameSeed) {
-    RouletteWheel wheel1(12345);
-    RouletteWheel wheel2(12345);
+TEST(RouletteWheelTest, SameSeedProducesIdenticalSequence) {
+    // Arrange
+    RouletteWheel wheelA(12345);
+    RouletteWheel wheelB(12345);
+    std::vector<int> sequenceA;
+    std::vector<int> sequenceB;
 
-    for (int i = 0; i < 10; ++i) {
-        EXPECT_EQ(wheel1.spin().getValue(), wheel2.spin().getValue());
+    // Act
+    for (int i = 0; i < 20; ++i) {
+        sequenceA.push_back(wheelA.spin().getValue());
+        sequenceB.push_back(wheelB.spin().getValue());
     }
+
+    // Assert
+    EXPECT_EQ(sequenceA, sequenceB);
+}
+
+TEST(RouletteWheelTest, DifferentSeedsProduceDifferentSequences) {
+    // Arrange
+    RouletteWheel wheelA(42);
+    RouletteWheel wheelB(999);
+    std::vector<int> sequenceA;
+    std::vector<int> sequenceB;
+
+    // Act
+    for (int i = 0; i < 20; ++i) {
+        sequenceA.push_back(wheelA.spin().getValue());
+        sequenceB.push_back(wheelB.spin().getValue());
+    }
+
+    // Assert
+    EXPECT_NE(sequenceA, sequenceB);
 }

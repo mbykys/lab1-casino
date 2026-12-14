@@ -2,6 +2,7 @@
 #include <compare>
 #include <ostream>
 #include <stdexcept>
+#include "CasinoErrors.hpp"
 
 class Money {
 private:
@@ -22,11 +23,14 @@ public:
         return Money{amount - other.amount};
     }
 
-    Money operator*(int multiplier) const {
-        return Money{amount * multiplier};
-    }
-
     friend std::ostream& operator<<(std::ostream& os, const Money& m) {
         return os << m.amount;
+    }
+
+    Money operator*(int multiplier) const {
+        if (multiplier < 0) {
+            throw DomainError("Множитель суммы не может быть отрицательным");
+        }
+        return Money{amount * multiplier};
     }
 };

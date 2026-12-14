@@ -1,4 +1,5 @@
 #include "CasinoBank.hpp"
+#include "CasinoErrors.hpp"
 
 CasinoBank::CasinoBank(const Money& initialBalance) : balance(initialBalance) {}
 
@@ -7,6 +8,9 @@ Money CasinoBank::getBalance() const {
 }
 
 void CasinoBank::withdraw(const Money& amount) {
+    if (balance < amount) {
+        throw InsufficientFundsError("Недостаточно средств в кассе казино");
+    }
     balance = balance - amount;
 }
 
